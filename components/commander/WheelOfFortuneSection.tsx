@@ -1,12 +1,22 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
-import { Dices } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
+import { Dices, Info, ChevronDown } from 'lucide-react'
 import type { AccountProfile } from '@/lib/engine/types'
+import {
+  type LegendaryCommander,
+  type WheelSeason,
+  WHEEL_SEASON_LABELS,
+  WHEEL_SEASON_ORDER,
+  getCommandersBySeason,
+  loadCommanders,
+} from '@/lib/engine/commanderData'
 import {
   type WofPlanInput,
   calcWofPlan,
@@ -42,8 +52,83 @@ export function WheelOfFortuneSection({
     })
   }
 
+  // Load commander data for the availability tip
+  const commanders = useMemo(() => loadCommanders(), [])
+  const [tipOpen, setTipOpen] = useState(false)
+
+  // Season descriptions (contextual notes that supplement the commander list)
+  const SEASON_NOTES: Partial<Record<WheelSeason, string>> = {
+    prep: 'Wheel sequence: Cao Cao appears once, Richard I appears three times, then Cao Cao once again.',
+    kvk1: 'Yi Seong-Gye appears on the wheel three times.',
+    'pre-kvk2': 'Wheel becomes a multi-choice wheel allowing players to choose between the listed commanders.',
+    kvk2: 'Wheel becomes a multi-choice wheel containing the following commanders.',
+    kvk3: 'Wheels begin offering commanders that later belong to the Season of Conquest commander pool.',
+    soc: 'Wheel continues using the same commander pool introduced in KvK 3, rotating by troop type categories (Leadership, Cavalry, Infantry, Archer).',
+  }
+
   return (
     <div className="space-y-6">
+      {/* Commander Availability Info Tip */}
+      <Collapsible open={tipOpen} onOpenChange={setTipOpen}>
+        <Card>
+          <CollapsibleTrigger asChild>
+            <button className="w-full text-left">
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <Info className="h-4 w-4 text-primary" />
+                  <span className="flex-1">When Do Commanders Appear on the Wheel?</span>
+                  <ChevronDown
+                    className={`h-4 w-4 text-muted-foreground transition-transform duration-200 ${
+                      tipOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </CardTitle>
+              </CardHeader>
+            </button>
+          </CollapsibleTrigger>
+          <CollapsibleContent>
+            <CardContent className="pt-0 space-y-4">
+              <p className="text-xs text-muted-foreground">
+                Commanders rotate through the Wheel of Fortune based on your kingdom season.
+                Below is a breakdown of which commanders are available during each phase.
+              </p>
+              {WHEEL_SEASON_ORDER.map((season) => {
+                const cmds = getCommandersBySeason(commanders, season)
+                const note = SEASON_NOTES[season]
+                if (cmds.length === 0 && !note) return null
+
+                return (
+                  <div key={season} className="rounded-lg border border-border p-3 space-y-2">
+                    <h4 className="text-sm font-semibold text-foreground">
+                      {WHEEL_SEASON_LABELS[season]}
+                    </h4>
+                    {note && (
+                      <p className="text-xs text-muted-foreground">{note}</p>
+                    )}
+                    {cmds.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {cmds.map((c) => (
+                          <Badge
+                            key={c.id}
+                            variant="secondary"
+                            className="text-xs font-normal"
+                          >
+                            {c.name}
+                          </Badge>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
+              <p className="text-[10px] text-muted-foreground">
+                This information is managed by admins and reflects the current commander data.
+              </p>
+            </CardContent>
+          </CollapsibleContent>
+        </Card>
+      </Collapsible>
+
       {/* Fortune Shop Reference */}
       <Card>
         <CardHeader className="pb-3">

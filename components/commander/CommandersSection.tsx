@@ -1,5 +1,6 @@
 'use client'
 
+import { useMemo } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -13,10 +14,11 @@ import {
 } from '@/components/ui/select'
 import { Slider } from '@/components/ui/slider'
 import { Progress } from '@/components/ui/progress'
-import { Plus, Trash2, Crown } from 'lucide-react'
+import { Plus, Trash2, Crown, Dices } from 'lucide-react'
 import type { AccountProfile, CommanderGoal } from '@/lib/engine/types'
 import type { CommanderSkillSet } from '@/lib/kvk-engine'
 import { calcCommanderNeeds } from '@/lib/engine/commanderEngine'
+import { getWheelAppearanceLabel, loadCommanders } from '@/lib/engine/commanderData'
 
 function createDefaultCommander(name?: string): CommanderGoal {
   return {
@@ -36,6 +38,7 @@ export function CommandersSection({
   profile: AccountProfile
   onUpdate: (p: AccountProfile) => void
 }) {
+  const legendaryCommanders = useMemo(() => loadCommanders(), [])
   const skillLabels = ['1st Skill', '2nd Skill', '3rd Skill', '4th Skill']
 
   const addCommander = () => {
@@ -165,6 +168,18 @@ export function CommandersSection({
                       </Select>
                     </div>
                   </div>
+
+                  {/* Wheel appearance note */}
+                  {cmd.name.trim() && (() => {
+                    const label = getWheelAppearanceLabel(legendaryCommanders, cmd.name)
+                    if (!label) return null
+                    return (
+                      <div className="flex items-start gap-2 rounded-md border border-primary/20 bg-primary/5 px-3 py-2">
+                        <Dices className="h-3.5 w-3.5 text-primary mt-0.5 flex-shrink-0" />
+                        <p className="text-xs text-foreground">{label}</p>
+                      </div>
+                    )
+                  })()}
 
                   {/* Skill levels */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

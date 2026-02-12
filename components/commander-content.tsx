@@ -22,15 +22,18 @@ import {
   Package,
   Users,
   BarChart3,
+  Shield,
 } from 'lucide-react'
 import type { AccountProfile } from '@/lib/engine/types'
 import { VIP_HEADS_PER_DAY } from '@/lib/kvk-engine'
+import { useAuth } from '@/lib/auth-context'
 import { CommandersSection } from '@/components/commander/CommandersSection'
 import { WheelOfFortuneSection } from '@/components/commander/WheelOfFortuneSection'
 import { EventTracker } from '@/components/commander/EventTracker'
 import { GemsPlanner } from '@/components/commander/GemsPlanner'
 import { ProjectionSummary } from '@/components/commander/ProjectionSummary'
 import { ProgressGraph } from '@/components/commander/ProgressGraph'
+import { CommanderAdmin } from '@/components/commander/CommanderAdmin'
 
 /* ================================================================ */
 /*  SAVE / LOAD                                                       */
@@ -224,7 +227,7 @@ export function CommanderContent() {
       </Card>
 
       {activeProfile && (
-        <ProfileContent profile={activeProfile} onUpdate={updateProfile} />
+        <ProfileContent profile={activeProfile} onUpdate={updateProfile} isAdmin={isAdmin} />
       )}
     </div>
   )
